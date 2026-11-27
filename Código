@@ -1,0 +1,68 @@
+grafo = {}
+
+
+def adicionar_aresta(origem, destino, peso, direcionado=False):
+    if origem not in grafo:
+        grafo[origem] = []
+    if destino not in grafo:
+        grafo[destino] = []
+
+    grafo[origem].append((destino, peso))
+    if not direcionado:
+        grafo[destino].append((origem, peso))
+
+
+def dijkstra(origem):
+    distancias = {origem: 0}
+    predecessores = {}
+    visitados = []
+
+    while True:
+        nao_visitados = {v: d for v, d in distancias.items() if v not in visitados}
+        if not nao_visitados:
+            break
+
+        atual = min(nao_visitados, key=nao_visitados.get)
+        visitados.append(atual)
+
+        for vizinho, peso in grafo[atual]:
+            nova_dist = distancias[atual] + peso
+            if vizinho not in distancias or nova_dist < distancias[vizinho]:
+                distancias[vizinho] = nova_dist
+                predecessores[vizinho] = atual
+
+    return distancias, predecessores
+
+
+def menor_caminho(origem, destino):
+    distancias, predecessores = dijkstra(origem)
+
+    if destino not in distancias:
+        return [], -1
+
+    caminho = [destino]
+    atual = destino
+    while atual in predecessores:
+        atual = predecessores[atual]
+        caminho.append(atual)
+
+    caminho.reverse()
+    return caminho, distancias[destino]
+
+
+# Exemplo de uso
+adicionar_aresta("A", "B", 4)
+adicionar_aresta("A", "C", 2)
+adicionar_aresta("B", "C", 1)
+adicionar_aresta("B", "D", 5)
+adicionar_aresta("C", "D", 8)
+adicionar_aresta("C", "E", 10)
+adicionar_aresta("D", "E", 2)
+adicionar_aresta("D", "Z", 6)
+adicionar_aresta("E", "Z", 3)
+
+distancias, _ = dijkstra("A")
+print("Distâncias:", distancias)
+
+caminho, custo = menor_caminho("A", "Z")
+print("Menor caminho:", " -> ".join(caminho), "| Custo:", custo)
